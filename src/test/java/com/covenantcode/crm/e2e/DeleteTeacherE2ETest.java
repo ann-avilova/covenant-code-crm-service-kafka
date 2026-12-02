@@ -128,7 +128,7 @@ public class DeleteTeacherE2ETest extends BaseE2ETest {
         //When:
         api.as(invalidToken)
                 .delete("/teachers/{id}", teacherId)
-        //Then:
+                //Then:
                 .then()
                 .statusCode(401);
         api.as(adminToken)
@@ -152,7 +152,7 @@ public class DeleteTeacherE2ETest extends BaseE2ETest {
         //When:
         api.as(adminToken)
                 .delete("/teachers/{id}", teacherId)
-        //Then:
+                //Then:
                 .then()
                 .statusCode(409);
         api.as(adminToken)
@@ -160,4 +160,27 @@ public class DeleteTeacherE2ETest extends BaseE2ETest {
                 .then()
                 .statusCode(200);
     }
+
+    @Test
+    @DisplayName("DELETE /teachers/{id} по id менеджера -> 404, менеджер не удален, login -> 200")
+    void deleteTeachers_whereIdManager_returns404() {
+        //Given:
+        String emailManager = faker.internet().emailAddress();
+        String password = "123456789";
+        var manager = api.registerManager(emailManager, password);
+        var managerId = manager.id();
+
+
+        String adminToken = adminToken();
+        //When:
+        api.as(adminToken)
+                .delete("/teachers/{id}", managerId)
+        //Then:
+                .then()
+                .spec(ERROR_RESPONSE)
+                .statusCode(404);
+        //Проверяем что менеджер не удален
+        api.login(emailManager, password);
+    }
+
 }
