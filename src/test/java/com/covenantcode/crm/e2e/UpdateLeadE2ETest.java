@@ -9,6 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasItem;
 
 public class UpdateLeadE2ETest extends BaseE2ETest {
 
@@ -97,4 +98,26 @@ public class UpdateLeadE2ETest extends BaseE2ETest {
                 .statusCode(200)
                 .body("phone", equalTo("+79991112233"));
     }
+
+    @Disabled("BUG #8: PUT /leads/{id} с невалидным телом (без телефона) возвращает 500 вместо 400")
+    @Test
+    @DisplayName("PUT /leads/{id} с невалидным телом (без телефона) → 400")
+    void updateLead_withInvalidBody_returns400() {
+        //Given:
+        String adminToken = adminToken();
+        String firstName = "Ann";
+        var leadId = api.createLead(adminToken, firstName, null);
+        Map<String, Object> invalid = new HashMap<>();
+        invalid.put("firstName", firstName);
+        //When:
+        api.as(adminToken)
+                .body(invalid)
+                .put("/leads/{id}", leadId)
+                //Then:
+                .then()
+                .statusCode(400)
+                .body("errors.field", hasItem("phone"))
+                .spec(ERROR_RESPONSE);
+    }
+
 }
